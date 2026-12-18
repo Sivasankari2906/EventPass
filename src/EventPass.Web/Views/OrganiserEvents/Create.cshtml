@@ -1,0 +1,7 @@
+@model EventForm
+@{ ViewData["Title"] = "Create event"; }
+<h1>Create event</h1>
+<form method="post" asp-controller="OrganiserEvents" asp-action="Create" class="col-md-8">
+  <partial name="_Fields" model="Model" />
+  <button type="submit" class="btn btn-primary">Create (as draft)</button>
+</form>

@@ -1,0 +1,30 @@
+@model List<OrderGroupView>
+@{ ViewData["Title"] = "My tickets"; }
+<h1>My tickets</h1>
+@if (Model.Count == 0) { <p>You have no orders yet. <a asp-controller="Home" asp-action="Index">Browse events</a>.</p> }
+@foreach (var o in Model)
+{
+  <section class="mb-4">
+    <h2 class="h6 text-muted">Order <code>@o.Key</code> &middot; @o.CreatedAtUtc.ToString("u") &middot; Total @o.Total.ToString("0.00") (demo payment)</h2>
+    @foreach (var l in o.Lines)
+    {
+      <h3 class="h5">@l.EventName: @l.TicketTypeName</h3>
+      <p class="text-muted small">Starts @TimeZones.UtcToLocal(l.EventStartsUtc, l.EventTimeZone).ToString("f") (@l.EventTimeZone)</p>
+      <div class="d-flex flex-wrap gap-3">
+        @foreach (var t in l.Tickets)
+        {
+          <div class="card p-2 text-center" data-ticket="@t.PublicId">
+            <img src="/tickets/@t.PublicId/qr.png" alt="QR code" width="160" height="160" />
+            <div class="ticket-status">@(t.Status == TicketStatus.CheckedIn ? "Checked in" : t.Status.ToString())</div>
+            @if (t.CanRefund)
+            {
+              <form method="post" asp-controller="Tickets" asp-action="Refund" asp-route-publicId="@t.PublicId">
+                <button class="btn btn-sm btn-outline-danger mt-1" type="submit">Refund</button>
+              </form>
+            }
+          </div>
+        }
+      </div>
+    }
+  </section>
+}

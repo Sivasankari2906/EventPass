@@ -1,0 +1,10 @@
+@model EventForm
+@{ var zones = (IReadOnlyList<string>)ViewData["Zones"]!; }
+@if (!ViewData.ModelState.IsValid) { <div asp-validation-summary="All" class="text-danger"></div> }
+<div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" maxlength="120" /><span asp-validation-for="Name" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Venue" class="form-label"></label><input asp-for="Venue" class="form-control" maxlength="200" /><span asp-validation-for="Venue" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="4" maxlength="4000"></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="TimeZoneId" class="form-label"></label>
+  <select asp-for="TimeZoneId" class="form-select" asp-items="@(new SelectList(zones))"></select><span asp-validation-for="TimeZoneId" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="StartLocal" class="form-label"></label><input asp-for="StartLocal" class="form-control" /><span asp-validation-for="StartLocal" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="EndLocal" class="form-label"></label><input asp-for="EndLocal" class="form-control" /><span asp-validation-for="EndLocal" class="text-danger"></span></div>

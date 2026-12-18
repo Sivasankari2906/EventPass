@@ -1,0 +1,31 @@
+@model EventReport
+@{ ViewData["Title"] = "Report: " + Model.Event.Name; }
+<h1>Report: @Model.Event.Name</h1>
+<dl class="row">
+  <dt class="col-sm-3">Sold</dt><dd class="col-sm-9" id="r-sold">@Model.Sold</dd>
+  <dt class="col-sm-3">Refunded</dt><dd class="col-sm-9" id="r-refunded">@Model.Refunded</dd>
+  <dt class="col-sm-3">Checked in</dt><dd class="col-sm-9" id="r-checkedin">@Model.CheckedIn</dd>
+  <dt class="col-sm-3">Remaining</dt><dd class="col-sm-9" id="r-remaining">@Model.Remaining (capacity @Model.Capacity)</dd>
+</dl>
+<p class="d-flex gap-2"><a class="btn btn-outline-secondary btn-sm" asp-action="Csv" asp-route-id="@Model.Event.Id">Download CSV</a>
+   <a class="btn btn-outline-secondary btn-sm" asp-controller="OrganiserEvents" asp-action="Index">Back</a></p>
+<table class="table table-sm">
+  <thead><tr><th>Name</th><th>Ticket type</th><th>Status</th><th>Checked in (UTC)</th><th></th></tr></thead>
+  <tbody>
+  @foreach (var a in Model.Attendees)
+  {
+    <tr>
+      <td>@a.FirstName</td><td>@a.TicketTypeName</td><td>@(a.Status == TicketStatus.CheckedIn ? "Checked in" : a.Status.ToString())</td>
+      <td>@(a.CheckedInAt?.ToString("yyyy-MM-dd HH:mm:ss") ?? "")</td>
+      <td>
+        @if (a.Status == TicketStatus.Valid)
+        {
+          <form method="post" asp-controller="Tickets" asp-action="Refund" asp-route-publicId="@a.PublicId" asp-route-returnUrl="@Context.Request.Path">
+            <button class="btn btn-sm btn-outline-danger" type="submit">Refund</button>
+          </form>
+        }
+      </td>
+    </tr>
+  }
+  </tbody>
+</table>

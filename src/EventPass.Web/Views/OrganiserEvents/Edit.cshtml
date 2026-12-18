@@ -1,0 +1,7 @@
+@model EventForm
+@{ ViewData["Title"] = "Edit event"; var id = (int)ViewData["EventId"]!; }
+<h1>Edit event</h1>
+<form method="post" asp-controller="OrganiserEvents" asp-action="Edit" asp-route-id="@id" class="col-md-8">
+  <partial name="_Fields" model="Model" />
+  <button type="submit" class="btn btn-primary">Save</button>
+</form>

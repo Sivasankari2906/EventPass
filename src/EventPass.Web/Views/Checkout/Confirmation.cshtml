@@ -1,0 +1,16 @@
+@model OrderGroupView
+@{ ViewData["Title"] = "Order confirmation"; }
+<h1>Order confirmed</h1>
+<div class="alert alert-info">Demo payment: this was a simulated payment. No money was taken and no card data was collected.</div>
+<p>Order reference: <code>@Model.Key</code> &middot; placed @Model.CreatedAtUtc.ToString("u") &middot; <strong>Total @Model.Total.ToString("0.00")</strong></p>
+@foreach (var l in Model.Lines)
+{
+  <h2 class="h5">@l.EventName: @l.TicketTypeName &times; @l.Quantity (@l.Total.ToString("0.00"))</h2>
+  <div class="d-flex flex-wrap gap-3 mb-3">
+    @foreach (var t in l.Tickets)
+    {
+      <div class="text-center"><img src="/tickets/@t.PublicId/qr.png" alt="QR code of ticket @t.PublicId" width="160" height="160" /><div class="small">@t.Status</div></div>
+    }
+  </div>
+}
+<a asp-controller="Tickets" asp-action="Mine" class="btn btn-outline-primary">My tickets</a>

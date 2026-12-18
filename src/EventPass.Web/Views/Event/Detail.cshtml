@@ -1,0 +1,63 @@
+@model PublicEventPage
+@{
+  var e = Model.Event; ViewData["Title"] = e.Name;
+  var canBuy = User.IsInRole(Roles.Attendee) && e.IsPublished && e.EndsAtUtc > DateTime.UtcNow;
+  var qty = ViewData["Qty"] as Dictionary<int, int> ?? new Dictionary<int, int>();
+  var key = ViewData["Key"] is Guid kg ? kg : Guid.NewGuid();
+  var errs = ViewData["CheckoutErrors"] as List<string> ?? new List<string>();
+}
+@if (!e.IsPublished) { <div class="alert alert-warning">Unpublished: only you can see this page.</div> }
+<h1>@e.Name</h1>
+<p class="text-muted">@e.Venue</p>
+<p>@TimeZones.UtcToLocal(e.StartsAtUtc, e.TimeZoneId).ToString("f") to @TimeZones.UtcToLocal(e.EndsAtUtc, e.TimeZoneId).ToString("f") (@e.TimeZoneId)</p>
+<p class="event-description">@e.Description</p>
+<h2>Tickets</h2>
+@if (Model.TicketTypes.Count == 0) { <p>No ticket types yet.</p> }
+else
+{
+<table class="table">
+  <thead><tr><th>Type</th><th>Price</th><th>Remaining</th><th>Sales</th>@if (canBuy) {<th>Quantity</th>}</tr></thead>
+  <tbody>
+  @foreach (var t in Model.TicketTypes)
+  {
+    <tr>
+      <td>@t.Name</td>
+      <td>@t.Price.ToString("0.00")</td>
+      <td>@t.Remaining / @t.Capacity</td>
+      <td>
+        @switch (t.State)
+        {
+          case SaleState.NotYetOnSale: <span>Not yet on sale (opens @TimeZones.UtcToLocal(t.SalesStartUtc!.Value, e.TimeZoneId).ToString("g"))</span> break;
+          case SaleState.SaleEnded: <span>Sales ended</span> break;
+          case SaleState.SoldOut: <span>Sold out</span> break;
+          default: <span>On sale</span> break;
+        }
+      </td>
+      @if (canBuy)
+      {
+        <td><input type="number" form="checkout-form" name="qty[@t.Id]" min="0" max="10" step="1" class="form-control form-control-sm qty-input"
+                   value="@(qty.TryGetValue(t.Id, out var qv) ? qv : 0)" data-type-id="@t.Id" aria-label="Quantity of @t.Name" @(t.State == SaleState.OnSale ? "" : "disabled") /></td>
+      }
+    </tr>
+  }
+  </tbody>
+</table>
+}
+
+@if (canBuy)
+{
+  <div id="checkout-errors" class="text-danger" role="alert">
+    @foreach (var m in errs) { <div>@m</div> }
+  </div>
+  <form id="checkout-form" method="post" asp-controller="Checkout" asp-action="Checkout" asp-route-slug="@e.Slug" data-quote-url="@Url.Action("Quote", "Checkout", new { slug = e.Slug })">
+    <input type="hidden" name="key" value="@key" />
+    <p class="mb-1"><strong>Total: <span id="live-total">0.00</span></strong> <span class="text-muted">(max 10 tickets per order)</span></p>
+    <div class="alert alert-info py-2">Demo checkout: payment is simulated. No real payment is taken and no card data is collected.</div>
+    <button type="submit" class="btn btn-primary">Pay (demo)</button>
+  </form>
+  <script src="~/js/checkout.js"></script>
+}
+else if (User.Identity?.IsAuthenticated != true && e.IsPublished)
+{
+  <p><a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Log in</a> as an attendee to buy tickets.</p>
+}

@@ -1,0 +1,8 @@
+@model TicketTypeForm
+@{ var ev = (Event)ViewData["Event"]!; var id = (int)ViewData["TicketTypeId"]!; ViewData["Title"] = "Edit ticket type"; }
+<h1>Edit ticket type</h1>
+<p class="text-muted">@ViewData["Sold"] sold so far; capacity cannot go below that. Times are in @ev.TimeZoneId.</p>
+<form method="post" asp-controller="OrganiserTicketTypes" asp-action="Edit" asp-route-eventId="@ev.Id" asp-route-id="@id" class="col-md-6">
+  <partial name="_Fields" model="Model" />
+  <button type="submit" class="btn btn-primary">Save</button>
+</form>

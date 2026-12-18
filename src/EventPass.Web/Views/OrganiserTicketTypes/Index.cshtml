@@ -1,0 +1,22 @@
+@model Event
+@{ ViewData["Title"] = "Tickets: " + Model.Name; var form = (TicketTypeForm)ViewData["TicketForm"]!; }
+<h1>Ticket types: @Model.Name</h1>
+<p class="text-muted">Times are entered in the event's time zone (@Model.TimeZoneId).</p>
+<table class="table">
+  <thead><tr><th>Name</th><th>Price</th><th>Sold / capacity</th><th>Sales window (UTC)</th><th></th></tr></thead>
+  <tbody>
+  @foreach (var t in Model.TicketTypes)
+  {
+    <tr>
+      <td>@t.Name</td><td>@t.Price.ToString("0.00")</td><td>@t.Sold / @t.Capacity</td>
+      <td>@(t.SalesStartUtc?.ToString("u") ?? "any time") to @(t.SalesEndUtc?.ToString("u") ?? "event end")</td>
+      <td><a class="btn btn-sm btn-outline-secondary" asp-controller="OrganiserTicketTypes" asp-action="Edit" asp-route-eventId="@Model.Id" asp-route-id="@t.Id">Edit</a></td>
+    </tr>
+  }
+  </tbody>
+</table>
+<h2>Add ticket type</h2>
+<form method="post" asp-controller="OrganiserTicketTypes" asp-action="Create" asp-route-eventId="@Model.Id" class="col-md-6">
+  <partial name="_Fields" model="form" />
+  <button type="submit" class="btn btn-primary">Add</button>
+</form>

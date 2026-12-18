@@ -1,0 +1,32 @@
+@model List<Event>
+@{ ViewData["Title"] = "My events"; }
+<h1>My events</h1>
+<p><a class="btn btn-primary" asp-controller="OrganiserEvents" asp-action="Create">Create event</a></p>
+@if (Model.Count == 0) { <p>You have no events yet.</p> }
+else
+{
+<div class="table-responsive">
+<table class="table">
+  <thead><tr><th>Name</th><th>Starts</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  @foreach (var e in Model)
+  {
+    <tr>
+      <td>@e.Name</td>
+      <td>@TimeZones.UtcToLocal(e.StartsAtUtc, e.TimeZoneId).ToString("g") (@e.TimeZoneId)</td>
+      <td>@(e.IsPublished ? "Published" : "Draft")</td>
+      <td><div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-outline-secondary" asp-controller="OrganiserEvents" asp-action="Edit" asp-route-id="@e.Id">Edit</a>
+        <a class="btn btn-sm btn-outline-secondary" asp-controller="OrganiserTicketTypes" asp-action="Index" asp-route-eventId="@e.Id">Tickets</a>
+        <a class="btn btn-sm btn-outline-secondary" asp-controller="OrganiserReport" asp-action="Index" asp-route-id="@e.Id">Report</a>
+        @if (e.Slug is not null) { <a class="btn btn-sm btn-outline-secondary" href="/e/@e.Slug">View</a> }
+        <form method="post" asp-controller="OrganiserEvents" asp-action="@(e.IsPublished ? "Unpublish" : "Publish")" asp-route-id="@e.Id">
+          <button type="submit" class="btn btn-sm btn-outline-primary">@(e.IsPublished ? "Unpublish" : "Publish")</button>
+        </form>
+      </div></td>
+    </tr>
+  }
+  </tbody>
+</table>
+</div>
+}

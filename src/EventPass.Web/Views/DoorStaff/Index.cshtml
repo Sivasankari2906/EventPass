@@ -1,0 +1,23 @@
+@model List<EventPass.Web.Controllers.DoorStaffRow>
+@{ ViewData["Title"] = "Door staff"; }
+<h1>Door staff</h1>
+<p><a class="btn btn-primary" asp-controller="DoorStaff" asp-action="Create">Add door staff</a></p>
+@if (Model.Count == 0) { <p>No door staff yet.</p> } else {
+<table class="table">
+  <thead><tr><th>E-mail</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  @foreach (var m in Model)
+  {
+    <tr>
+      <td>@m.Email</td>
+      <td>@(m.Disabled ? "Disabled" : "Active")</td>
+      <td>
+        <form method="post" asp-controller="DoorStaff" asp-action="@(m.Disabled ? "Enable" : "Disable")" asp-route-id="@m.Id">
+          <button type="submit" class="btn btn-sm @(m.Disabled ? "btn-outline-success" : "btn-outline-danger")">@(m.Disabled ? "Enable" : "Disable")</button>
+        </form>
+      </td>
+    </tr>
+  }
+  </tbody>
+</table>
+}

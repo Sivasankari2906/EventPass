@@ -1,0 +1,36 @@
+@model List<Event>
+@{ ViewData["Title"] = "Door scanner"; }
+<h1>Door scanner</h1>
+<form id="csrf-form" method="post">@Html.AntiForgeryToken()</form>
+@if (Model.Count == 0)
+{
+  <p>No event is open for check-in. Check-in opens 6 hours before an event starts and closes when it ends.</p>
+}
+else
+{
+  <div id="scan-root" data-token-url="/scan/token" data-checkin-url="/api/checkin">
+    <div class="mb-3 col-md-6">
+      <label for="event-select" class="form-label">Event</label>
+      <select id="event-select" class="form-select">
+        @foreach (var e in Model) { <option value="@e.Id">@e.Name (@e.StartsAtUtc.ToString("u"))</option> }
+      </select>
+    </div>
+    <div class="mb-3">
+      <button id="camera-start" type="button" class="btn btn-primary">Start camera</button>
+      <button id="camera-stop" type="button" class="btn btn-outline-secondary" disabled>Stop camera</button>
+      <div id="reader" class="mt-2"></div>
+      <div class="form-text">The camera needs HTTPS or localhost. If it is unavailable, use the manual box.</div>
+    </div>
+    <div class="mb-3 col-md-6">
+      <label for="manual-id" class="form-label">Ticket id (manual)</label>
+      <div class="input-group">
+        <input id="manual-id" class="form-control" maxlength="22" autocomplete="off" />
+        <button id="manual-submit" type="button" class="btn btn-outline-primary">Check in</button>
+      </div>
+    </div>
+    <div id="scan-result" class="alert alert-secondary" role="status">Ready.</div>
+    <div id="scan-counts" class="text-muted"></div>
+  </div>
+  <script src="~/lib/html5-qrcode/html5-qrcode.min.js"></script>
+  <script src="~/js/scan.js"></script>
+}
